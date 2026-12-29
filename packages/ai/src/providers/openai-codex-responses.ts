@@ -2512,7 +2512,12 @@ class CodexStreamProcessor {
 			const interruption = this.runtime.handleToolInputDelta(rawEvent, itemType, stream, output, this.tools);
 			if (interruption) {
 				this.runtime.websocketState?.connection?.close("degenerate-tool-call");
-				throw new CodexDegenerateToolCallError(interruption.message);
+				// A loop of the model, not a provider failure: once the replays below are spent or refused, the
+				// session's same-model retry takes over, as for a reasoning loop.
+				throw AIError.attach(
+					new CodexDegenerateToolCallError(interruption.message),
+					AIError.create(AIError.Flag.ThinkingLoop),
+				);
 			}
 			return firstTokenTime;
 		}

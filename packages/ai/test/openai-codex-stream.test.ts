@@ -2690,6 +2690,8 @@ describe("openai-codex streaming", () => {
 			expect(result.stopReason).toBe("error");
 			expect(result.errorMessage).toContain("whitespace-only tool-call argument delta");
 			expect(result.errorMessage).toContain(itemId);
+			// The session retries the turn on this flag instead of ending it.
+			expect(AIError.retriable(result.errorId)).toBe(true);
 		},
 	);
 
